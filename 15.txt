@@ -1,0 +1,1363 @@
+Voy a crear una página completa para compartir fotos de 15 años con código QR y panel de administración para personalizar la presentación.
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotos de los 15 - Compartir Recuerdos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #d81b60;
+            --secondary-color: #8e24aa;
+            --light-color: #f8bbd9;
+            --dark-color: #5a0b2e;
+            --background-color: #fff5f9;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+        
+        .qr-share-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .qr-container {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #qrCode {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .share-info {
+            text-align: left;
+            max-width: 400px;
+        }
+        
+        .share-info h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .share-info p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .share-btn {
+            background-color: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .share-btn:hover {
+            background-color: var(--light-color);
+            transform: translateY(-3px);
+        }
+        
+        /* Panel de administración */
+        .admin-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .admin-toggle {
+            background-color: var(--dark-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .admin-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        .admin-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            width: 350px;
+            display: none;
+            z-index: 1001;
+        }
+        
+        .admin-menu.active {
+            display: block;
+        }
+        
+        .admin-menu h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .admin-section {
+            margin-bottom: 25px;
+        }
+        
+        .admin-section h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .color-option.active {
+            border-color: var(--text-color);
+            transform: scale(1.1);
+        }
+        
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .save-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        /* Contenido principal */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Sección de subida */
+        .upload-section, .gallery-section {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+            font-size: 1.8rem;
+        }
+        
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .file-input-area {
+            border: 3px dashed var(--light-color);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-input-area:hover, .file-input-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(216, 27, 96, 0.05);
+        }
+        
+        .file-input-area i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .file-input-area p {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .file-input-area span {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid var(--light-color);
+        }
+        
+        .submit-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Galería */
+        .gallery-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            background-color: var(--light-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            font-weight: 600;
+            color: var(--dark-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: 2px solid var(--light-color);
+            border-radius: 50px;
+            width: 250px;
+            font-size: 1rem;
+        }
+        
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .photo-card {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .photo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .photo-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .photo-details {
+            padding: 20px;
+        }
+        
+        .photo-author {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .photo-caption {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .photo-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .photo-likes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #777;
+        }
+        
+        .like-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .like-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .like-btn.liked {
+            color: var(--dark-color);
+        }
+        
+        .photo-date {
+            color: #999;
+            font-size: 0.9rem;
+        }
+        
+        /* Presentación */
+        .presentation-section {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .presentation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .presentation-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .presentation-btn {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .presentation-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: #f5f5f5;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid var(--light-color);
+        }
+        
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .slide.active {
+            opacity: 1;
+        }
+        
+        .slide img {
+            max-width: 100%;
+            max-height: 70%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .slide-caption {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            font-weight: 600;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+        }
+        
+        /* Mensajes */
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .message.success {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+        
+        .message.error {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--dark-color);
+            font-weight: 500;
+            border-top: 2px solid var(--light-color);
+            margin-top: 30px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .qr-share-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .share-info {
+                text-align: center;
+            }
+            
+            .photo-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .presentation-container {
+                height: 400px;
+            }
+            
+            .admin-menu {
+                width: 300px;
+                right: -10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .photo-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .presentation-container {
+                height: 300px;
+            }
+            
+            .gallery-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Panel de administración -->
+        <div class="admin-panel">
+            <button class="admin-toggle" id="adminToggle">
+                <i class="fas fa-cog"></i>
+            </button>
+            <div class="admin-menu" id="adminMenu">
+                <h3><i class="fas fa-sliders-h"></i> Panel de Configuración</h3>
+                
+                <div class="admin-section">
+                    <h4>Personalizar Presentación</h4>
+                    <div class="form-group">
+                        <label>Velocidad de transición (segundos)</label>
+                        <input type="number" id="transitionSpeed" class="form-control" min="1" max="10" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Mostrar descripciones</label>
+                        <select id="showCaptions" class="form-control">
+                            <option value="yes">Sí</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Efecto de transición</label>
+                        <select id="transitionEffect" class="form-control">
+                            <option value="fade">Fundido</option>
+                            <option value="slide">Deslizamiento</option>
+                            <option value="zoom">Zoom</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="admin-section">
+                    <h4>Colores de la página</h4>
+                    <div class="color-picker">
+                        <div class="color-option active" style="background-color: #d81b60;" data-color="#d81b60"></div>
+                        <div class="color-option" style="background-color: #8e24aa;" data-color="#8e24aa"></div>
+                        <div class="color-option" style="background-color: #e91e63;" data-color="#e91e63"></div>
+                        <div class="color-option" style="background-color: #9c27b0;" data-color="#9c27b0"></div>
+                        <div class="color-option" style="background-color: #c2185b;" data-color="#c2185b"></div>
+                        <div class="color-option" style="background-color: #7b1fa2;" data-color="#7b1fa2"></div>
+                    </div>
+                </div>
+                
+                <div class="admin-section">
+                    <h4>Información del evento</h4>
+                    <div class="form-group">
+                        <label>Nombre de la cumpleañera</label>
+                        <input type="text" id="eventName" class="form-control" value="Valentina">
+                    </div>
+                    <div class="form-group">
+                        <label>Mensaje de bienvenida</label>
+                        <textarea id="welcomeMessage" class="form-control" rows="3">Comparte tus fotos de esta noche especial</textarea>
+                    </div>
+                </div>
+                
+                <button class="save-btn" id="saveSettings">
+                    <i class="fas fa-save"></i> Guardar Configuración
+                </button>
+            </div>
+        </div>
+        
+        <!-- Header con QR -->
+        <header id="pageHeader">
+            <div class="header-content">
+                <h1 id="pageTitle">Fotos de los 15 de <span id="celebrantName">Valentina</span></h1>
+                <p class="subtitle" id="welcomeText">Comparte tus fotos de esta noche especial</p>
+                
+                <div class="qr-share-section">
+                    <div class="qr-container">
+                        <div id="qrCode"></div>
+                    </div>
+                    <div class="share-info">
+                        <h3>Comparte esta página</h3>
+                        <p>Escanea el código QR con tu teléfono para acceder a la galería desde cualquier dispositivo, o comparte el enlace directamente.</p>
+                        <div class="share-buttons">
+                            <button class="share-btn" id="copyLinkBtn">
+                                <i class="fas fa-link"></i> Copiar enlace
+                            </button>
+                            <button class="share-btn" id="shareWhatsApp">
+                                <i class="fab fa-whatsapp"></i> WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Contenido principal -->
+        <div class="main-content">
+            <!-- Sección de subida de fotos -->
+            <section class="upload-section">
+                <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Sube tus fotos</h2>
+                <div class="message" id="uploadMessage"></div>
+                
+                <form class="upload-form" id="uploadForm">
+                    <div class="form-group">
+                        <label for="userName">Tu nombre:</label>
+                        <input type="text" id="userName" class="form-control" placeholder="¿Cómo te llamas?" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="photoDescription">Descripción de la foto:</label>
+                        <textarea id="photoDescription" class="form-control" rows="3" placeholder="Describe este momento especial..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Selecciona tus fotos:</label>
+                        <div class="file-input-area" id="fileDropArea">
+                            <i class="fas fa-images"></i>
+                            <p>Arrastra y suelta tus fotos aquí</p>
+                            <span>o haz clic para seleccionar archivos</span>
+                            <input type="file" id="fileInput" accept="image/*" multiple>
+                        </div>
+                        <div class="preview-container" id="imagePreview"></div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-share-square"></i> Compartir fotos
+                    </button>
+                </form>
+            </section>
+            
+            <!-- Galería de fotos -->
+            <section class="gallery-section">
+                <h2 class="section-title"><i class="fas fa-images"></i> Galería de fotos</h2>
+                
+                <div class="gallery-controls">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">Todas</button>
+                        <button class="filter-btn" data-filter="recent">Más recientes</button>
+                        <button class="filter-btn" data-filter="popular">Más populares</button>
+                    </div>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Buscar fotos...">
+                </div>
+                
+                <div class="photo-gallery" id="photoGallery">
+                    <!-- Las fotos se cargarán aquí dinámicamente -->
+                </div>
+            </section>
+        </div>
+        
+        <!-- Presentación de fotos -->
+        <section class="presentation-section">
+            <div class="presentation-header">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Presentación de fotos</h2>
+                <div class="presentation-controls">
+                    <button class="presentation-btn" id="prevSlide">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </button>
+                    <button class="presentation-btn" id="playPause">
+                        <i class="fas fa-play"></i> Reproducir
+                    </button>
+                    <button class="presentation-btn" id="nextSlide">
+                        Siguiente <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="presentation-container" id="presentationContainer">
+                <!-- Las diapositivas se cargarán aquí dinámicamente -->
+            </div>
+        </section>
+        
+        <footer>
+            <p>Galería de fotos de los 15 años • Creada con ❤️ para compartir recuerdos</p>
+            <p>Fecha del evento: 15 de junio de 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos de la aplicación
+        let appState = {
+            photos: [],
+            currentSlide: 0,
+            presentationInterval: null,
+            isPlaying: false,
+            settings: {
+                transitionSpeed: 3,
+                showCaptions: 'yes',
+                transitionEffect: 'fade',
+                primaryColor: '#d81b60',
+                celebrantName: 'Valentina',
+                welcomeMessage: 'Comparte tus fotos de esta noche especial'
+            }
+        };
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            setupEventListeners();
+            generateQRCode();
+            loadPhotos();
+            updatePresentation();
+        });
+
+        // Inicializar la aplicación
+        function initApp() {
+            // Cargar configuración guardada
+            const savedSettings = localStorage.getItem('quinceSettings');
+            if (savedSettings) {
+                appState.settings = {...appState.settings, ...JSON.parse(savedSettings)};
+                applySettings();
+            }
+            
+            // Cargar fotos guardadas
+            const savedPhotos = localStorage.getItem('quincePhotos');
+            if (savedPhotos) {
+                appState.photos = JSON.parse(savedPhotos);
+                renderGallery(appState.photos);
+                updatePresentationSlides();
+            } else {
+                // Cargar fotos de ejemplo
+                loadSamplePhotos();
+            }
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Panel de administración
+            document.getElementById('adminToggle').addEventListener('click', toggleAdminMenu);
+            document.getElementById('saveSettings').addEventListener('click', saveSettings);
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    appState.settings.primaryColor = this.getAttribute('data-color');
+                });
+            });
+            
+            // Compartir
+            document.getElementById('copyLinkBtn').addEventListener('click', copyPageLink);
+            document.getElementById('shareWhatsApp').addEventListener('click', shareViaWhatsApp);
+            
+            // Subida de fotos
+            document.getElementById('uploadForm').addEventListener('submit', handlePhotoUpload);
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            document.getElementById('fileDropArea').addEventListener('click', () => document.getElementById('fileInput').click());
+            setupDragAndDrop();
+            
+            // Galería
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterGallery(this.getAttribute('data-filter'));
+                });
+            });
+            document.getElementById('searchBox').addEventListener('input', searchPhotos);
+            
+            // Presentación
+            document.getElementById('prevSlide').addEventListener('click', prevSlide);
+            document.getElementById('nextSlide').addEventListener('click', nextSlide);
+            document.getElementById('playPause').addEventListener('click', togglePresentation);
+            
+            // Cerrar menú admin al hacer clic fuera
+            document.addEventListener('click', function(event) {
+                const adminMenu = document.getElementById('adminMenu');
+                const adminToggle = document.getElementById('adminToggle');
+                if (!adminMenu.contains(event.target) && !adminToggle.contains(event.target)) {
+                    adminMenu.classList.remove('active');
+                }
+            });
+        }
+
+        // Generar código QR
+        function generateQRCode() {
+            const pageUrl = window.location.href;
+            QRCode.toCanvas(document.getElementById('qrCode'), pageUrl, {
+                width: 150,
+                height: 150,
+                margin: 1,
+                color: {
+                    dark: appState.settings.primaryColor,
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) console.error(error);
+            });
+        }
+
+        // Copiar enlace de la página
+        function copyPageLink() {
+            const pageUrl = window.location.href;
+            navigator.clipboard.writeText(pageUrl)
+                .then(() => showMessage('¡Enlace copiado al portapapeles!', 'success', 'uploadMessage'))
+                .catch(err => showMessage('Error al copiar el enlace', 'error', 'uploadMessage'));
+        }
+
+        // Compartir por WhatsApp
+        function shareViaWhatsApp() {
+            const pageUrl = encodeURIComponent(window.location.href);
+            const message = encodeURIComponent(`¡Mira las fotos de los 15 de ${appState.settings.celebrantName}!`);
+            window.open(`https://wa.me/?text=${message}%20${pageUrl}`, '_blank');
+        }
+
+        // Toggle menú de administración
+        function toggleAdminMenu() {
+            document.getElementById('adminMenu').classList.toggle('active');
+            
+            // Cargar valores actuales en el formulario
+            document.getElementById('transitionSpeed').value = appState.settings.transitionSpeed;
+            document.getElementById('showCaptions').value = appState.settings.showCaptions;
+            document.getElementById('transitionEffect').value = appState.settings.transitionEffect;
+            document.getElementById('eventName').value = appState.settings.celebrantName;
+            document.getElementById('welcomeMessage').value = appState.settings.welcomeMessage;
+            
+            // Activar color actual
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.getAttribute('data-color') === appState.settings.primaryColor) {
+                    option.classList.add('active');
+                }
+            });
+        }
+
+        // Guardar configuración
+        function saveSettings() {
+            appState.settings.transitionSpeed = parseInt(document.getElementById('transitionSpeed').value);
+            appState.settings.showCaptions = document.getElementById('showCaptions').value;
+            appState.settings.transitionEffect = document.getElementById('transitionEffect').value;
+            appState.settings.celebrantName = document.getElementById('eventName').value;
+            appState.settings.welcomeMessage = document.getElementById('welcomeMessage').value;
+            
+            // Guardar en localStorage
+            localStorage.setItem('quinceSettings', JSON.stringify(appState.settings));
+            
+            // Aplicar cambios
+            applySettings();
+            
+            // Cerrar menú
+            document.getElementById('adminMenu').classList.remove('active');
+            
+            // Mostrar mensaje
+            showMessage('Configuración guardada correctamente', 'success', 'uploadMessage');
+        }
+
+        // Aplicar configuración
+        function applySettings() {
+            // Actualizar colores
+            document.documentElement.style.setProperty('--primary-color', appState.settings.primaryColor);
+            
+            // Actualizar contenido
+            document.getElementById('celebrantName').textContent = appState.settings.celebrantName;
+            document.getElementById('welcomeText').textContent = appState.settings.welcomeMessage;
+            
+            // Regenerar QR con nuevo color
+            generateQRCode();
+            
+            // Actualizar presentación
+            updatePresentation();
+        }
+
+        // Configurar drag and drop
+        function setupDragAndDrop() {
+            const dropArea = document.getElementById('fileDropArea');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('dragover');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('dragover');
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+        }
+
+        // Manejar selección de archivos
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        // Manejar archivos (selección o drag & drop)
+        function handleFiles(files) {
+            const previewContainer = document.getElementById('imagePreview');
+            previewContainer.innerHTML = '';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.type.match('image.*')) continue;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'image-preview';
+                    previewContainer.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Subir fotos
+        function handlePhotoUpload(e) {
+            e.preventDefault();
+            
+            const userName = document.getElementById('userName').value;
+            const description = document.getElementById('photoDescription').value;
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!userName || !description) {
+                showMessage('Por favor completa todos los campos', 'error', 'uploadMessage');
+                return;
+            }
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showMessage('Por favor selecciona al menos una foto', 'error', 'uploadMessage');
+                return;
+            }
+            
+            // Procesar cada archivo
+            for (let i = 0; i < fileInput.files.length; i++) {
+                const file = fileInput.files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const newPhoto = {
+                        id: Date.now() + i,
+                        author: userName,
+                        caption: description,
+                        likes: 0,
+                        date: new Date().toISOString(),
+                        imageUrl: e.target.result
+                    };
+                    
+                    appState.photos.unshift(newPhoto);
+                    
+                    // Guardar en localStorage
+                    localStorage.setItem('quincePhotos', JSON.stringify(appState.photos));
+                    
+                    // Si es el último archivo, actualizar la vista
+                    if (i === fileInput.files.length - 1) {
+                        renderGallery(appState.photos);
+                        updatePresentationSlides();
+                        
+                        showMessage(`¡${fileInput.files.length} foto(s) subida(s) exitosamente!`, 'success', 'uploadMessage');
+                        
+                        // Limpiar formulario
+                        document.getElementById('uploadForm').reset();
+                        document.getElementById('imagePreview').innerHTML = '';
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Cargar fotos de ejemplo
+        function loadSamplePhotos() {
+            const samplePhotos = [
+                {
+                    id: 1,
+                    author: "María González",
+                    caption: "La llegada de Valentina en su hermoso vestido rosa",
+                    likes: 24,
+                    date: "2023-06-15T20:30:00",
+                    imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 2,
+                    author: "Carlos Ruiz",
+                    caption: "El momento del vals con su papá",
+                    likes: 31,
+                    date: "2023-06-15T21:15:00",
+                    imageUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 3,
+                    author: "Ana López",
+                    caption: "La torta de 15 niveles, ¡una obra de arte!",
+                    likes: 19,
+                    date: "2023-06-15T22:00:00",
+                    imageUrl: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                }
+            ];
+            
+            appState.photos = samplePhotos;
+            renderGallery(appState.photos);
+            updatePresentationSlides();
+        }
+
+        // Renderizar galería
+        function renderGallery(photos) {
+            const galleryEl = document.getElementById('photoGallery');
+            galleryEl.innerHTML = '';
+            
+            photos.forEach(photo => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'photo-card';
+                photoCard.setAttribute('data-id', photo.id);
+                
+                // Verificar si la foto tiene like
+                const liked = localStorage.getItem(`photo_${photo.id}_liked`) === 'true';
+                const likeClass = liked ? 'liked' : '';
+                const likeIcon = liked ? 'fas' : 'far';
+                const formattedDate = new Date(photo.date).toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                
+                photoCard.innerHTML = `
+                    <img src="${photo.imageUrl}" alt="${photo.caption}" class="photo-image">
+                    <div class="photo-details">
+                        <div class="photo-author">
+                            <i class="fas fa-user-circle"></i> ${photo.author}
+                        </div>
+                        <p class="photo-caption">${photo.caption}</p>
+                        <div class="photo-meta">
+                            <div class="photo-likes">
+                                <button class="like-btn ${likeClass}" data-id="${photo.id}">
+                                    <i class="${likeIcon} fa-heart"></i>
+                                </button>
+                                <span class="like-count">${photo.likes}</span>
+                            </div>
+                            <div class="photo-date">${formattedDate}</div>
+                        </div>
+                    </div>
+                `;
+                
+                galleryEl.appendChild(photoCard);
+            });
+            
+            // Agregar event listeners a los botones de like
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const photoId = parseInt(this.getAttribute('data-id'));
+                    toggleLike(photoId);
+                });
+            });
+        }
+
+        // Alternar like
+        function toggleLike(photoId) {
+            const photo = appState.photos.find(p => p.id === photoId);
+            const likeBtn = document.querySelector(`.like-btn[data-id="${photoId}"]`);
+            const likeIcon = likeBtn.querySelector('i');
+            const likeCount = likeBtn.nextElementSibling;
+            
+            // Verificar si ya tiene like
+            const liked = localStorage.getItem(`photo_${photoId}_liked`) === 'true';
+            
+            if (liked) {
+                // Quitar like
+                photo.likes--;
+                likeBtn.classList.remove('liked');
+                likeIcon.className = 'far fa-heart';
+                localStorage.setItem(`photo_${photoId}_liked`, 'false');
+            } else {
+                // Dar like
+                photo.likes++;
+                likeBtn.classList.add('liked');
+                likeIcon.className = 'fas fa-heart';
+                localStorage.setItem(`photo_${photoId}_liked`, 'true');
+            }
+            
+            likeCount.textContent = photo.likes;
+            
+            // Actualizar en localStorage
+            localStorage.setItem('quincePhotos', JSON.stringify(appState.photos));
+        }
+
+        // Filtrar galería
+        function filterGallery(filter) {
+            let filteredPhotos = [...appState.photos];
+            
+            if (filter === 'recent') {
+                filteredPhotos.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else if (filter === 'popular') {
+                filteredPhotos.sort((a, b) => b.likes - a.likes);
+            }
+            
+            renderGallery(filteredPhotos);
+        }
+
+        // Buscar fotos
+        function searchPhotos() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const filteredPhotos = appState.photos.filter(photo => 
+                photo.author.toLowerCase().includes(searchTerm) || 
+                photo.caption.toLowerCase().includes(searchTerm)
+            );
+            
+            renderGallery(filteredPhotos);
+        }
+
+        // Actualizar presentación
+        function updatePresentation() {
+            clearInterval(appState.presentationInterval);
+            appState.isPlaying = false;
+            document.getElementById('playPause').innerHTML = '<i class="fas fa-play"></i> Reproducir';
+        }
+
+        // Actualizar diapositivas de presentación
+        function updatePresentationSlides() {
+            const container = document.getElementById('presentationContainer');
+            container.innerHTML = '';
+            
+            appState.photos.forEach((photo, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                if (index === 0) slide.classList.add('active');
+                
+                slide.innerHTML = `
+                    <img src="${photo.imageUrl}" alt="${photo.caption}">
+                    ${appState.settings.showCaptions === 'yes' ? `<div class="slide-caption">${photo.caption}</div>` : ''}
+                `;
+                
+                container.appendChild(slide);
+            });
+            
+            appState.currentSlide = 0;
+            updatePresentation();
+        }
+
+        // Cambiar a siguiente diapositiva
+        function nextSlide() {
+            const slides = document.querySelectorAll('.slide');
+            slides[appState.currentSlide].classList.remove('active');
+            
+            appState.currentSlide = (appState.currentSlide + 1) % slides.length;
+            slides[appState.currentSlide].classList.add('active');
+        }
+
+        // Cambiar a diapositiva anterior
+        function prevSlide() {
+            const slides = document.querySelectorAll('.slide');
+            slides[appState.currentSlide].classList.remove('active');
+            
+            appState.currentSlide = (appState.currentSlide - 1 + slides.length) % slides.length;
+            slides[appState.currentSlide].classList.add('active');
+        }
+
+        // Alternar reproducción de presentación
+        function togglePresentation() {
+            const playPauseBtn = document.getElementById('playPause');
+            
+            if (appState.isPlaying) {
+                clearInterval(appState.presentationInterval);
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i> Reproducir';
+                appState.isPlaying = false;
+            } else {
+                appState.presentationInterval = setInterval(nextSlide, appState.settings.transitionSpeed * 1000);
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
+                appState.isPlaying = true;
+            }
+        }
+
+        // Mostrar mensajes
+        function showMessage(text, type, elementId = 'uploadMessage') {
+            const messageEl = document.getElementById(elementId);
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Cargar fotos
+        function loadPhotos() {
+            // En una aplicación real, aquí se cargarían las fotos desde un servidor
+            console.log('Cargando fotos...');
+        }
+    </script>
+</body>
+</html>
+```
